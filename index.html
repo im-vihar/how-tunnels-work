@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How does a website on your laptop reach the internet?</title>
+    <meta
+      name="description"
+      content="Your router blocks everything coming in. Here's how a Cloudflare Tunnel gets visitors to a site on your laptop anyway, without opening a port."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <h1>How does a website on your laptop reach the internet?</h1>
+      <p>
+        You built a site and it runs on your laptop. You send your friend the link and this is
+        what they get:
+      </p>
+      <div class="hero-box">
+        <div>$ open http://localhost:3000</div>
+        <div class="err">This site can't be reached. localhost refused to connect.</div>
+      </div>
+      <p>
+        "localhost" means "this computer", so on your friend's phone it points at their phone.
+        This page walks through why your laptop is so hard to reach, and how a Cloudflare Tunnel
+        gets around it without opening anything up. It takes about five minutes.
+      </p>
+    </header>
+
+    <main>
+      <!-- 1 -->
+      <section class="level" id="blocked" aria-labelledby="h-blocked">
+        <h2 id="h-blocked">1 Why your friend can't reach you</h2>
+        <p>
+          Your laptop has a private address, something like <code>192.168.1.20</code>. Only devices
+          on your home Wi-Fi can use it. To the rest of the internet your whole house is one
+          address: your router's.
+        </p>
+        <div class="toy" id="toy-blocked"></div>
+        <p>
+          Routers drop connections that nobody inside asked for. That's annoying right now, but it's
+          also the reason random people can't poke at every device in your house.
+        </p>
+      </section>
+
+      <!-- 2 -->
+      <section class="level" id="forward" aria-labelledby="h-forward">
+        <h2 id="h-forward">2 The old way: port forwarding</h2>
+        <p>
+          You can tell the router "anything that comes in on port 3000, send it to my laptop". That
+          works. It also works for everyone else on the internet.
+        </p>
+        <div class="toy" id="toy-forward"></div>
+        <p>
+          There are a few more problems. Your home IP is now in the link you share. You need to
+          log in to the router, which you often can't do at school or in a dorm. And some internet
+          providers put many homes behind one address, so forwarding doesn't work at all.
+        </p>
+      </section>
+
+      <!-- 3 -->
+      <section class="level" id="outbound" aria-labelledby="h-outbound">
+        <h2 id="h-outbound">3 Going out is allowed</h2>
+        <p>
+          Here's the loophole. Every time you load a website, your laptop starts a connection out to
+          it, and the reply comes back in just fine. The router keeps a list of conversations your
+          devices started and lets replies to those through.
+        </p>
+        <div class="toy" id="toy-outbound"></div>
+        <p>
+          Think of a phone with no number. Nobody can call it, but it can call someone and stay on
+          the line. A tunnel is a call your laptop makes and never hangs up.
+        </p>
+      </section>
+
+      <!-- 4 -->
+      <section class="level" id="tunnel" aria-labelledby="h-tunnel">
+        <h2 id="h-tunnel">4 The tunnel</h2>
+        <p>
+          <code>cloudflared</code> is a small program you run on your laptop. When it starts, it
+          connects out to Cloudflare and keeps four connections open, spread over two Cloudflare
+          data centers. If one breaks, the others keep working while it reconnects.
+        </p>
+        <div class="toy" id="toy-tunnel"></div>
+        <p>
+          These connections use QUIC by default, and fall back to HTTP/2 if your network blocks
+          QUIC. Either way they're encrypted, and your router only ever sees your laptop talking out
+          to Cloudflare.
+        </p>
+      </section>
+
+      <!-- 5 -->
+      <section class="level" id="journey" aria-labelledby="h-journey">
+        <h2 id="h-journey">5 One request, start to finish</h2>
+        <p>
+          Now let's follow your friend's request all the way to your laptop and back. Click
+          through the steps.
+        </p>
+        <div class="toy" id="toy-journey"></div>
+        <h3>Where does the visitor land?</h3>
+        <p>
+          Cloudflare's data centers all share the same addresses, so a visitor ends up at whichever
+          one is closest to them. Your tunnel might be connected somewhere else entirely, and
+          Cloudflare carries the request the rest of the way.
+        </p>
+        <div class="toy" id="toy-anycast"></div>
+      </section>
+
+      <!-- 6 -->
+      <section class="level" id="ingress" aria-labelledby="h-ingress">
+        <h2 id="h-ingress">6 Ingress rules: where does each request go?</h2>
+        <p>
+          One tunnel can serve several apps. <code>cloudflared</code> reads a list of rules from a
+          config file and checks each request against them from the top down. The first rule that
+          matches wins.
+        </p>
+        <p>
+          A rule can match a hostname (with a wildcard at the start, like <code>*.example.com</code>)
+          and a path, which is a regular expression. The last rule must match everything, usually
+          by sending back a 404.
+        </p>
+        <div class="toy" id="toy-ingress"></div>
+      </section>
+
+      <!-- 7 -->
+      <section class="level" id="exposure" aria-labelledby="h-exposure">
+        <h2 id="h-exposure">7 Where it still goes wrong</h2>
+        <p>
+          A tunnel hides your home IP and keeps your ports closed. It doesn't decide who should see
+          your app. Point it at an admin panel and that panel is on the public internet, a link
+          away from anyone.
+        </p>
+        <div class="toy" id="toy-exposure"></div>
+        <p>
+          Cloudflare Access fixes this by asking visitors to log in at Cloudflare, before the
+          request ever goes down your tunnel. A few other things to watch: stop the tunnel when you
+          don't need it, and never share the tunnel token, since anyone with it can run your tunnel
+          from their own machine.
+        </p>
+      </section>
+
+      <!-- 8 -->
+      <section class="level" id="challenge" aria-labelledby="h-challenge">
+        <h2 id="h-challenge">8 Your turn: route three apps</h2>
+        <p>
+          You have three apps running on your laptop and one tunnel. Write the rules so every
+          request below lands in the right place and your dashboard stays private.
+        </p>
+        <div class="toy" id="toy-challenge"></div>
+      </section>
+
+      <section class="level" id="quick" aria-labelledby="h-quick">
+        <h2 id="h-quick">Bonus: a tunnel in one command</h2>
+        <p>
+          If you just want to show a friend something for a few minutes, you don't even need a
+          Cloudflare account or a domain. Run this and you get a random link that ends in
+          <code>trycloudflare.com</code>:
+        </p>
+        <pre class="yaml">cloudflared tunnel --url http://localhost:3000</pre>
+        <p>
+          It's the same tunnel idea with less setup. These "quick tunnels" are meant for testing:
+          the link changes every time, there's no uptime guarantee, and each one handles up to 200
+          requests at once.
+        </p>
+      </section>
+
+      <section class="level" id="quiz" aria-labelledby="h-quiz">
+        <h2 id="h-quiz">Quick quiz</h2>
+        <p>Five questions to check what stuck.</p>
+        <div class="toy" id="toy-quiz"></div>
+      </section>
+
+      <section class="takeaway" aria-labelledby="h-take">
+        <h2 id="h-take">So how does it get out?</h2>
+        <p>
+          It never lets anyone in. Your laptop calls Cloudflare and keeps the line open, visitors
+          talk to Cloudflare, and Cloudflare hands their requests down that line. Your router stays
+          closed the whole time. Just remember the tunnel only moves traffic: if you point it at
+          something private, put a login in front of it.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Everything on this page is a simulation running in your browser. It doesn't make real
+        tunnels or send requests anywhere. Addresses like 203.0.113.7 and example.com are reserved
+        for examples.
+      </p>
+      <p>
+        By <a href="https://vihar.cc">Vihar Modugula</a>. Made for
+        <a href="https://explorables.hackclub.com/">Hack Club Explorables</a>.
+      </p>
+      <h2 class="sources-h">Sources</h2>
+      <ul class="sources">
+        <li>
+          <a href="https://developers.cloudflare.com/tunnel/">Cloudflare Tunnel</a>: outbound-only
+          connections, no open inbound ports, four connections to two data centers.
+        </li>
+        <li>
+          <a href="https://developers.cloudflare.com/tunnel/reference/run-parameters/">Run parameters</a>:
+          QUIC by default, falling back to HTTP/2.
+        </li>
+        <li>
+          <a href="https://developers.cloudflare.com/tunnel/concepts/routing/">Routing</a>: the
+          CNAME record to <code>&lt;UUID&gt;.cfargotunnel.com</code>.
+        </li>
+        <li>
+          <a href="https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/configuration-file/">Configuration file</a>:
+          ingress rules, regex paths, leading wildcards and the catch-all rule.
+        </li>
+        <li>
+          <a href="https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/">Quick tunnels</a>:
+          the one-line command, trycloudflare.com and the 200-request limit.
+        </li>
+        <li>
+          <a href="https://www.rfc-editor.org/rfc/rfc5737">RFC 5737</a>: 203.0.113.0/24 is
+          reserved for examples.
+        </li>
+      </ul>
+    </footer>
+  </body>
+</html>

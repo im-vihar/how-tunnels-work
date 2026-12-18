@@ -1,0 +1,505 @@
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #222;
+  background: #fafafa;
+  margin: 0;
+}
+
+main,
+.hero,
+footer {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+h1 {
+  font-size: 40px;
+}
+
+h2 {
+  font-size: 30px;
+  margin-top: 60px;
+}
+
+p {
+  max-width: 650px;
+}
+
+code {
+  background: #eee;
+  padding: 1px 4px;
+}
+
+button {
+  font-size: 16px;
+  padding: 8px 14px;
+  margin: 4px 4px 4px 0;
+  cursor: pointer;
+  background: #0057d9;
+  color: white;
+  border: none;
+  border-radius: 4px;
+}
+
+button:hover {
+  background: #0044aa;
+}
+
+button:disabled {
+  background: #aaa;
+  cursor: default;
+}
+
+.btn-secondary {
+  background: white;
+  color: #0057d9;
+  border: 1px solid #0057d9;
+}
+
+.muted {
+  color: #666;
+}
+
+.small {
+  font-size: 15px;
+}
+
+/* the box each interactive thing sits in */
+.toy {
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 16px;
+  margin: 20px 0;
+}
+
+.toy-bare {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* side by side on big screens, stacked on phones */
+.words-layout,
+.chain-layout,
+.ch-layout,
+#toy-people,
+.cs-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.words-layout > *,
+.chain-layout > *,
+.ch-layout > *,
+#toy-people > *,
+.cs-side > * {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+/* top section */
+.hero {
+  padding-top: 30px;
+  padding-bottom: 10px;
+}
+
+.hero-box {
+  font-family: "Courier New", monospace;
+  background: #222;
+  color: #eee;
+  padding: 12px 16px;
+  border-radius: 6px;
+  max-width: 520px;
+  font-size: 15px;
+}
+
+.hero-box .err {
+  color: #ff8080;
+}
+
+/* network maps */
+.netmap {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #f7f9fc;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.n-body {
+  fill: white;
+  stroke: #222;
+  stroke-width: 2;
+}
+
+.n-dot {
+  fill: #222;
+}
+
+.n-line {
+  stroke: #222;
+  stroke-width: 2;
+}
+
+.n-cloud {
+  fill: #fde3cc;
+  stroke: #f38020;
+  stroke-width: 2;
+}
+
+.n-edge {
+  fill: #fde3cc;
+  stroke: #f38020;
+  stroke-width: 2;
+}
+
+.n-bot {
+  fill: #ffe0e0;
+  stroke: #c00;
+  stroke-width: 2;
+}
+
+.n-net {
+  fill: none;
+  stroke: #888;
+  stroke-width: 1.5;
+}
+
+.n-label {
+  font-size: 14px;
+  font-weight: bold;
+  fill: #222;
+}
+
+.n-sub {
+  font-size: 12px;
+  fill: #666;
+}
+
+.node.down .n-edge {
+  fill: #eee;
+  stroke: #aaa;
+}
+
+.node.down .n-label {
+  fill: #aaa;
+}
+
+.node.lit .n-body,
+.node.lit .n-edge,
+.node.lit .n-cloud {
+  stroke: #0057d9;
+  stroke-width: 4;
+}
+
+.link {
+  stroke: #bbb;
+  stroke-width: 2;
+}
+
+.link.dashed {
+  stroke-dasharray: 6 5;
+}
+
+.link.open {
+  stroke: #c00;
+  stroke-width: 3;
+}
+
+.packet {
+  stroke: white;
+  stroke-width: 2;
+}
+
+.packet-label {
+  font-size: 12px;
+  font-weight: bold;
+  fill: #222;
+}
+
+.blocked-x {
+  font-size: 28px;
+  font-weight: bold;
+  fill: #c00;
+}
+
+/* tunnel lines */
+.conn {
+  stroke: #0057d9;
+  stroke-width: 3;
+}
+
+.conn.cut {
+  stroke: #c00;
+  stroke-dasharray: 4 6;
+  opacity: 0.6;
+}
+
+.conn.hidden {
+  display: none;
+}
+
+.conn-hit {
+  stroke: transparent;
+  stroke-width: 18;
+  cursor: pointer;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.status {
+  font-weight: bold;
+}
+
+.log {
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  background: #222;
+  color: #eee;
+  padding: 8px 10px;
+  border-radius: 4px;
+  max-height: 160px;
+  overflow-y: auto;
+  margin: 8px 0;
+}
+
+.log .bad {
+  color: #ff8080;
+}
+
+.log .ok {
+  color: #8f8;
+}
+
+/* journey stepper */
+.step-text {
+  min-height: 80px;
+  background: #f2f2f2;
+  padding: 10px 12px;
+  border-radius: 4px;
+}
+
+.step-count {
+  color: #666;
+  font-size: 15px;
+}
+
+/* anycast map */
+.worldmap {
+  cursor: crosshair;
+}
+
+.dc-dot {
+  fill: #f38020;
+}
+
+.dc-dot.home {
+  fill: #0057d9;
+}
+
+.dc-name {
+  font-size: 12px;
+  fill: #444;
+}
+
+.you-dot {
+  fill: #1db31d;
+  stroke: white;
+  stroke-width: 2;
+}
+
+.route {
+  stroke: #1db31d;
+  stroke-width: 3;
+}
+
+.route.backbone {
+  stroke: #f38020;
+  stroke-dasharray: 6 5;
+}
+
+/* ingress editor */
+.rules {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+
+.rules th {
+  text-align: left;
+  font-size: 14px;
+  color: #666;
+  padding: 4px;
+}
+
+.rules td {
+  padding: 3px 4px;
+  vertical-align: middle;
+}
+
+.rules input[type="text"] {
+  width: 100%;
+  font-family: "Courier New", monospace;
+  font-size: 15px;
+  padding: 4px;
+  border: 1px solid #bbb;
+}
+
+.rules tr.hit {
+  background: #fff3a0;
+}
+
+.rules .row-btn {
+  padding: 3px 7px;
+  margin: 0 1px;
+  font-size: 14px;
+}
+
+.rules .n {
+  color: #888;
+  width: 20px;
+}
+
+.rules-wrap {
+  overflow-x: auto;
+}
+
+.errors {
+  color: #c00;
+  font-weight: bold;
+}
+
+.requests {
+  list-style: none;
+  padding: 0;
+}
+
+.requests li {
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  padding: 5px 6px;
+  border-bottom: 1px solid #eee;
+  cursor: default;
+  word-break: break-all;
+}
+
+.requests li .to {
+  color: #0057d9;
+}
+
+.requests li.miss .to,
+.requests li.wrong .to {
+  color: #c00;
+}
+
+.requests li.right .to {
+  color: green;
+}
+
+pre.yaml {
+  background: #222;
+  color: #eee;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  overflow-x: auto;
+}
+
+.score {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* quiz */
+.quiz-q {
+  margin-bottom: 24px;
+}
+
+.quiz-option {
+  display: block;
+  text-align: left;
+  margin: 6px 0;
+}
+
+.quiz-option:disabled {
+  background: white;
+  color: #888;
+  border-color: #ccc;
+}
+
+.quiz-option.correct {
+  border: 2px solid green;
+  color: green;
+}
+
+.quiz-option.wrong {
+  border: 2px solid red;
+  color: red;
+}
+
+.quiz-score {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.takeaway {
+  border-top: 2px solid #222;
+  margin-top: 60px;
+}
+
+footer {
+  color: #666;
+  font-size: 15px;
+  padding-top: 30px;
+  padding-bottom: 40px;
+}
+
+.sources-h {
+  font-size: 20px;
+  margin-top: 24px;
+}
+
+.sources {
+  padding-left: 20px;
+}
+
+.sources li {
+  margin-bottom: 6px;
+}
+
+.ok {
+  color: green;
+}
+
+.bad {
+  color: #c00;
+}
+
+.map-wrap {
+  overflow-x: auto;
+  margin-bottom: 10px;
+}
+
+.map-wrap .netmap {
+  min-width: 540px;
+  margin-bottom: 0;
+}
+
+/* rules table keeps a usable width and scrolls on phones */
+.rules {
+  min-width: 640px;
+}
+
+.rules td:last-child {
+  white-space: nowrap;
+}
