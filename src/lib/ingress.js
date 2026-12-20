@@ -47,7 +47,7 @@ export function match(rules, url) {
 export function validate(rules) {
   const errors = [];
   if (!rules.length) errors.push('There are no rules.');
-  else if (!isCatchAll(rules[rules.length - 1])) errors.push('The last rule must be a catch-all: leave its hostname and path empty.');
+  else if (!isCatchAll(rules[rules.length - 1])) errors.push('The last rule has to be a catch-all: leave its hostname and path empty.');
   rules.forEach((r, i) => {
     if (!r.service.trim()) errors.push(`Rule ${i + 1} has no service.`);
     const p = badPath(r.path.trim());

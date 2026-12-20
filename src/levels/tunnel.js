@@ -45,7 +45,7 @@ export function mountTunnel(root) {
   const down = { A: false, B: false };
   let started = false;
   const status = el('p', { class: 'status', 'aria-live': 'polite' });
-  const msg = el('p', { 'aria-live': 'polite' }, 'Start cloudflared to open the tunnel.');
+  const msg = el('p', { 'aria-live': 'polite' }, 'Hit "Start cloudflared" when you\'re ready to open the tunnel.');
 
   for (const dc of ['A', 'B']) {
     const g = map.node(dc).g;
@@ -76,36 +76,36 @@ export function mountTunnel(root) {
 
   async function start() {
     started = true;
-    msg.textContent = 'cloudflared dials out to Cloudflare. Your router allows it, because the laptop started these calls.';
+    msg.textContent = 'cloudflared dials out to Cloudflare. Your router lets it through, because the laptop started these calls.';
     for (const c of conns) {
       c.shown = true;
       draw();
       await wait(300);
     }
-    msg.textContent = 'Four connections, two data centers. Click a line to cut it, or click a data center to take it offline.';
+    msg.textContent = 'Four connections, two data centers. Go ahead, click a line to cut it, or click a data center to take it offline. See what survives.';
   }
 
   async function visit() {
     if (!started) {
-      msg.textContent = 'Nothing is listening yet. Start cloudflared first.';
+      msg.textContent = 'Nothing listening yet. Start cloudflared first, then try again.';
       return;
     }
     // the visitor lands on the nearest working data center (A, unless it's down)
     const entry = !down.A ? 'A' : !down.B ? 'B' : null;
     if (!entry) {
-      await map.send(['visitor', 'A'], { stopAt: 'A', color: '#c00' });
-      msg.textContent = 'Both data centers are down. (In real life Cloudflare has hundreds, so this almost never happens.)';
+      await map.send(['visitor', 'A'], { stopAt: 'A', color: '#f87171' });
+      msg.textContent = 'Both data centers are down. (In real life Cloudflare has hundreds, so this basically never happens.)';
       return;
     }
     const target = liveAt(entry) ? entry : liveAt(entry === 'A' ? 'B' : 'A') ? (entry === 'A' ? 'B' : 'A') : null;
     if (!target) {
-      await map.send(['visitor', entry], { stopAt: entry, color: '#c00' });
-      msg.textContent = 'The visitor reached Cloudflare, but no tunnel connection is left, so Cloudflare shows them an error page.';
+      await map.send(['visitor', entry], { stopAt: entry, color: '#f87171' });
+      msg.textContent = 'The visitor reached Cloudflare, but there are no tunnel connections left, so they get an error page.';
       return;
     }
     const path = entry === target ? ['visitor', entry, 'laptop'] : ['visitor', entry, target, 'laptop'];
     await map.send(path, { label: 'GET /' });
-    await map.send([...path].reverse(), { color: '#1db31d', label: 'page' });
+    await map.send([...path].reverse(), { color: '#22c55e', label: 'page' });
     msg.textContent =
       entry === target
         ? `Went in at data center ${entry} and straight down a tunnel connection.`
@@ -115,7 +115,7 @@ export function mountTunnel(root) {
   function fix() {
     conns.forEach((c) => (c.cut = false));
     down.A = down.B = false;
-    msg.textContent = 'Everything reconnected. cloudflared keeps retrying on its own when a connection drops.';
+    msg.textContent = 'All reconnected. Nice, cloudflared retries on its own when a connection drops.';
     draw();
   }
 

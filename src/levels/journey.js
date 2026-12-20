@@ -7,32 +7,32 @@ const STEPS = [
   {
     at: 'visitor',
     from: null,
-    text: 'Your friend types demo.example.com into their browser.',
+    text: 'Your friend types demo.example.com into their browser. Here we go.',
   },
   {
     at: 'dns',
     from: 'visitor',
-    text: 'DNS looks up the name. It finds a CNAME record pointing to <tunnel-id>.cfargotunnel.com, which belongs to Cloudflare. Your home IP is never in DNS.',
+    text: 'DNS looks up the name. It finds a CNAME pointing to <tunnel-id>.cfargotunnel.com, which belongs to Cloudflare. Your home IP never shows up in DNS.',
   },
   {
     at: 'near',
     from: 'dns',
-    text: "The request goes to the nearest Cloudflare data center. Cloudflare uses the same IP addresses everywhere (anycast), so the internet's routing sends you to whichever one is closest.",
+    text: "The request goes to the nearest Cloudflare data center. Cloudflare uses the same IPs everywhere (anycast), so the internet's routing just sends you to whichever one is closest.",
   },
   {
     at: 'home',
     from: 'near',
-    text: "That data center doesn't hold your tunnel, so Cloudflare passes the request over its own network to one that does.",
+    text: "That data center doesn't have your tunnel, which is fine. Cloudflare passes the request across its own network to one that does.",
   },
   {
     at: 'cfd',
     from: 'home',
-    text: 'The request goes down one of the tunnel connections your laptop opened earlier. Your router lets it through, because your laptop started that connection.',
+    text: 'The request goes down one of the tunnel connections your laptop opened earlier. The router lets it through because your laptop started that connection.',
   },
   {
     at: 'app',
     from: 'cfd',
-    text: 'cloudflared checks its ingress rules, finds demo.example.com, and passes the request to http://localhost:3000. Your app answers, and the page goes back up the same way.',
+    text: 'cloudflared checks its ingress rules, finds demo.example.com, and sends the request to http://localhost:3000. Your app responds, and the page goes back up the same way.',
   },
 ];
 
@@ -61,7 +61,7 @@ export function mountJourney(root) {
   let busy = false;
   const count = el('p', { class: 'step-count' });
   const text = el('p', { class: 'step-text', 'aria-live': 'polite' });
-  const back = el('button', { class: 'btn-secondary' }, 'Back');
+  const back = el('button', { class: 'btn-secondary' }, 'Step back');
   const next = el('button', {}, 'Next step');
 
   function draw() {
@@ -71,7 +71,7 @@ export function mountJourney(root) {
     for (const id of ['visitor', 'dns', 'near', 'home', 'cfd', 'app']) map.node(id).g.classList.toggle('lit', id === s.at);
     back.disabled = i === 0 || busy;
     next.disabled = busy;
-    next.textContent = i === STEPS.length - 1 ? 'Start over' : 'Next step';
+    next.textContent = i === STEPS.length - 1 ? 'Again, from the top' : 'Next step';
   }
 
   next.addEventListener('click', async () => {
@@ -146,8 +146,8 @@ export function mountAnycast(root) {
     toHome.style.display = near === home ? 'none' : '';
     msg.textContent =
       near === home
-        ? `The visitor lands in ${near.name}, which already holds your tunnel. The shortest trip.`
-        : `The visitor lands in ${near.name} first (green), then Cloudflare carries the request to ${home.name}, where your tunnel connects (orange, dashed).`;
+        ? `The visitor lands in ${near.name}, which already has your tunnel. Shortest trip possible. Nice when it happens.`
+        : `The visitor lands in ${near.name} first (green), then Cloudflare carries the request over to ${home.name} where your tunnel is (orange, dashed).`;
   }
 
   svg.addEventListener('click', (e) => {
@@ -175,5 +175,5 @@ export function mountAnycast(root) {
   );
 
   place(PLACES[0][1], PLACES[0][2]);
-  root.append(el("label", {}, "Put the visitor in ", pick), map.el, msg, el('p', { class: 'muted small' }, 'Click anywhere on the map to move the visitor. Not to scale: Cloudflare has data centers in far more cities than this.'));
+  root.append(el("label", {}, "Put the visitor in ", pick), map.el, msg, el('p', { class: 'muted small' }, 'Click anywhere on the map to move the visitor. It\'s not to scale, and Cloudflare has way more data centers than this, but you get the idea.'));
 }

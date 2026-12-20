@@ -25,7 +25,7 @@ export function mountIngress(root) {
     el(
       'p',
       { class: 'muted small' },
-      'Things to try: move the 404 rule to the top. Delete it. Change the api path to ^/v2/. Add a rule for *.example.com above the others.',
+      'Have a play: move the 404 rule to the top. Delete it. Change the api path to ^/v2/. Add a rule for *.example.com above the others. You can\'t break anything real here.',
     ),
   );
 }
@@ -57,9 +57,9 @@ export function mountExposure(root) {
     busy = true;
     log.replaceChildren();
     const who = [
-      ['you', 'You', '#1db31d', true],
-      ['stranger', 'Stranger', '#c00', false],
-      ['bot', 'Bot', '#c00', false],
+      ['you', 'You', '#22c55e', true],
+      ['stranger', 'Stranger', '#f87171', false],
+      ['bot', 'Bot', '#f87171', false],
     ];
     await Promise.all(
       who.map(async ([id, name, color, loggedIn], i) => {
@@ -70,7 +70,7 @@ export function mountExposure(root) {
           el(
             'div',
             { class: stopped || loggedIn ? 'ok' : 'bad' },
-            stopped ? `${name}: got a login page at Cloudflare, never reached your laptop` : `${name}: opened your admin panel`,
+            stopped ? `${name}: hit a login page at Cloudflare, never reached your laptop` : `${name}: opened your admin panel`,
           ),
         );
       }),
@@ -106,10 +106,10 @@ export function mountChallenge(root) {
     requests: REQUESTS,
     onChange: (results, errs) => {
       const right = errs.length ? 0 : results.filter((r) => r.ok).length;
-      score.textContent = right === results.length ? `All ${right} right. Nice routing!` : `${right} of ${results.length} requests go to the right place.`;
+      score.textContent = right === results.length ? `All ${right} right. Look at you.` : `${right} of ${results.length} going to the right place.`;
       // is the dashboard reachable without logging in?
       const open = !errs.length && results.some((r) => r.match && r.match.rule.service.trim() === 'http://localhost:9000' && !r.match.rule.access);
-      leak.textContent = open ? 'Careful: your private dashboard is open to anyone right now.' : '';
+      leak.textContent = open ? 'Careful, your private dashboard is open to anyone right now. Worth fixing that one.' : '';
     },
   });
 
@@ -128,7 +128,7 @@ export function mountChallenge(root) {
     el(
       'p',
       { class: 'muted small' },
-      'In the real Cloudflare dashboard, Access is set up per hostname, not inside the config file. It sits on the rule here to keep things in one place.',
+      'In the real Cloudflare dashboard, Access is set up per hostname, not in the config file. It\'s on the rule here just to keep things in one place, so don\'t go looking for it in your config.',
     ),
   );
 }

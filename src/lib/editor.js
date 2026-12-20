@@ -100,7 +100,7 @@ export function createEditor({ rules: start, requests, access = false, onChange 
 
   function update() {
     const errs = validate(rules);
-    errors.replaceChildren(...errs.map((e) => el('p', {}, e)), errs.length ? el('p', {}, 'cloudflared would refuse to start with these rules.') : '');
+    errors.replaceChildren(...errs.map((e) => el('p', {}, e)), errs.length ? el('p', {}, 'cloudflared won\'t start with these rules, sorry. Fix the bits above and it\'ll be happy.') : '');
     yaml.textContent = toYaml(rules);
 
     const results = requests.map((q) => {
@@ -160,7 +160,7 @@ export function createEditor({ rules: start, requests, access = false, onChange 
         drawTable();
       },
     },
-    'Add a rule',
+    'Add another rule',
   );
 
   drawTable();
@@ -171,9 +171,9 @@ export function createEditor({ rules: start, requests, access = false, onChange 
       el('div', { class: 'rules-wrap' }, table),
       addBtn,
       errors,
-      el('p', { class: 'muted small' }, 'Requests coming in (hover one to see which rule caught it):'),
+      el('p', { class: 'muted small' }, 'Incoming requests (hover one to see which rule caught it, it\'s quite satisfying):'),
       list,
-      el('details', {}, el('summary', {}, 'Show the config file cloudflared would read'), yaml),
+      el('details', {}, el('summary', {}, 'Show the config file cloudflared reads'), yaml),
     ),
     getRules: () => rules,
   };

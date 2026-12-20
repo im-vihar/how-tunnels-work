@@ -23,7 +23,7 @@ const homeLinks = [
 // --- level 1 ---
 export function mountBlocked(root) {
   const map = createMap({ height: 230, nodes: homeNodes(), links: homeLinks });
-  const msg = el('p', { class: 'status', 'aria-live': 'polite' }, 'Pick a way for your friend to try.');
+  const msg = el('p', { class: 'status', 'aria-live': 'polite' }, 'Go on, pick how your friend tries to reach you.');
   let busy = false;
 
   async function run(kind) {
@@ -32,11 +32,11 @@ export function mountBlocked(root) {
     if (kind === 'home') {
       msg.textContent = `Your friend sends a request to ${HOME_IP}:3000...`;
       await map.send(['friend', 'net', 'router'], { stopAt: 'router', label: ':3000' });
-      msg.textContent = "The router got it, but nothing inside asked for it, so the router dropped it.";
+      msg.textContent = "The router got it, but nobody inside asked for this, so it got dropped. Rude, but fair.";
     } else {
       msg.textContent = 'Your friend sends a request to 192.168.1.20:3000...';
       await map.send(['friend', 'net'], { stopAt: 'net', label: '192.168…' });
-      msg.textContent = "Lost on the way. 192.168.x.x addresses only exist inside a home network, and millions of homes use the same ones.";
+      msg.textContent = "Lost. 192.168.x.x addresses only exist inside a home network, and millions of homes reuse the same ones.";
     }
     busy = false;
   }
@@ -79,8 +79,8 @@ export function mountForward(root) {
     const r = await map.send(['friend', 'net', 'router', 'laptop'], { stopAt: toggle.checked ? null : 'router', label: ':3000' });
     msg.textContent =
       r === 'arrived'
-        ? `It works! Your friend sees your site. They also now know your home IP, ${HOME_IP}.`
-        : 'Blocked. Turn on port forwarding and try again.';
+        ? `It works! Your friend sees your site. But now they also know your home IP: ${HOME_IP}.`
+        : 'Blocked. Turn on port forwarding and try again, if you want to see the catch.';
   }
 
   async function bots() {
@@ -92,7 +92,7 @@ export function mountForward(root) {
       runs.push(
         wait(i * 250).then(async () => {
           const r = await map.send([from, 'net', 'router', 'laptop'], {
-            color: '#c00',
+            color: '#f87171',
             stopAt: toggle.checked ? null : 'router',
             speed: 350,
           });
@@ -106,8 +106,8 @@ export function mountForward(root) {
     }
     await Promise.all(runs);
     msg.textContent = toggle.checked
-      ? `${hits} bot requests reached your laptop so far. Nobody sent them a link. They scan every address on the internet, all day.`
-      : 'With the port closed, every bot request stopped at the router.';
+      ? `${hits} bot requests hit your laptop. Nobody sent them a link. They just scan every address on the internet, all day.`
+      : 'With the port closed, every bot request got stopped at the router.';
   }
 
   show();
@@ -117,7 +117,7 @@ export function mountForward(root) {
     el('div', {}, el('button', { onclick: friend }, 'Friend visits'), el('button', { class: 'btn-secondary', onclick: bots }, 'Wait a while on the internet')),
     msg,
     log,
-    el('p', { class: 'muted small' }, 'The bots here are fake, but real scanners really do try paths like these on any open port.'),
+    el('p', { class: 'muted small' }, 'These bots are fake, don\'t worry. But real scanners actually do try paths like these on any open port.'),
   );
 }
 
@@ -137,7 +137,7 @@ export function mountOutbound(root) {
       { id: 'c', from: 'router', to: 'laptop' },
     ],
   });
-  const table = el('ul', { class: 'log', 'aria-label': "Router's list of open conversations" });
+  const table = el('ul', { class: 'log', 'aria-label': "Router's conversation list" });
   const msg = el('p', { class: 'status', 'aria-live': 'polite' });
   let open = false;
 
@@ -153,14 +153,14 @@ export function mountOutbound(root) {
     await map.send(['laptop', 'router', 'net', 'site'], { label: 'GET /' });
     open = true;
     drawTable();
-    await map.send(['site', 'net', 'router', 'laptop'], { color: '#1db31d', label: 'reply' });
+    await map.send(['site', 'net', 'router', 'laptop'], { color: '#22c55e', label: 'reply' });
     msg.textContent = 'The reply got in, because the router remembers your laptop started this conversation.';
   }
 
   async function inbound() {
     msg.textContent = 'A stranger tries to start a conversation with your laptop...';
-    await map.send(['site', 'net', 'router'], { stopAt: 'router', color: '#c00', label: 'hello?' });
-    msg.textContent = "Dropped. Nobody inside started this one, so it isn't on the router's list.";
+    await map.send(['site', 'net', 'router'], { stopAt: 'router', color: '#f87171', label: 'hello?' });
+    msg.textContent = "Dropped. Nobody inside started this, so it's not on the router's list.";
   }
 
   drawTable();

@@ -90,7 +90,7 @@ export function createMap({ width = 700, height = 260, nodes, links = [] }) {
   }
 
   // a dot travels from node to node; stops early at opts.stopAt with a red cross
-  function send(path, { color = '#0057d9', stopAt = null, speed = 450, label = '' } = {}) {
+  function send(path, { color = '#ef4444', stopAt = null, speed = 450, label = '' } = {}) {
     return new Promise((resolve) => {
       const pts = path.map((id) => nodeEls[id]);
       const dot = svgEl('circle', { r: 8, fill: color, class: 'packet' });
